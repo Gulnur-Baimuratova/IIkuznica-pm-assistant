@@ -1,39 +1,63 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    window.ym = window.ym || function () {
-      (window.ym.a = window.ym.a || []).push(arguments);
-    };
-    window.ym.l = Date.now();
-    ym(114717156, "init", {});
-  </script>
-  <script async src="https://mc.yandex.ru/metrika/tag.js"></script>
-  <title>Тестовая страница · ИИкузница</title>
-  <style>
-    body { margin: 0; background: #f5f5f7; color: #24242b; font: 16px/1.5 "Segoe UI", sans-serif; }
-    main { max-width: 640px; margin: 10vh auto; padding: 28px; background: white; border-top: 4px solid #bd1648; }
-    h1 { margin-top: 0; line-height: 1.2; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбор сигнала · ИИ-кузница</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 "Segoe UI", sans-serif; color: #24242b; background: #f5f5f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #fff; border-top: 4px solid #bd1648; border-bottom: 1px solid #e0dfe4; font-weight: 700; padding: 16px max(20px, calc((100% - 930px)/2)); }
+main { max-width: 970px; margin: auto; padding: 28px 20px 52px; }
+article, section, details { background: #fff; border: 1px solid #e0dfe4; border-radius: 14px; margin-bottom: 14px; padding: 20px; }
+article { padding: clamp(20px, 4vw, 36px); }
+h1, h2, h3, p { margin: 0 0 10px; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.12; }
+h2 { font-size: 1.15rem; }
+h3, summary { font-size: 1rem; font-weight: 700; }
+.status { color: #a30837; font-weight: 700; }
+.delta { color: #a30837; font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 750; letter-spacing: -.06em; line-height: 1; margin: 20px 0 8px; }
+.muted { color: #565663; }
+aside { background: #fff0f4; border-left: 4px solid #bd1648; padding: 16px; border-radius: 8px; margin-top: 18px; }
+aside p, li p { margin-bottom: 0; }
+.periods { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 8px; border-bottom: 1px solid #e0dfe4; text-align: right; }
+th:first-child { text-align: left; }
+summary { cursor: pointer; }
+.download { color: #a30837; font-weight: 700; text-underline-offset: 3px; }
+summary:focus-visible { outline: 2px solid #bd1648; outline-offset: 4px; }
+ul, ol { padding-inline-start: 24px; }
+li + li { margin-top: 8px; }
+</style>
 </head>
 <body>
-  <main>
-    <h1>ИИ-помощник продакт-менеджера</h1>
-    <p>Тестовая страница команды для настройки Яндекс.Метрики.</p>
-    <button type="button" id="send-event">Отправить тестовое событие</button>
-    <p id="status" role="status"></p>
-    <script>
-      document.getElementById("send-event").addEventListener("click", function () {
-        const status = document.getElementById("status");
-        status.textContent = "Отправляем событие…";
-        ym(114717156, "reachGoal", "demo_cart", {}, function () {
-          status.textContent = "Браузер отправил событие demo_cart. Проверьте его в отчёте Метрики.";
-        });
-      });
-    </script>
-  </main>
+<header>ИИ-помощник продакт-менеджера <span class="muted">· Софтлайн Решения</span></header>
+<main><nav aria-label="Режимы демонстрации"><p>Порог падения 20% · <a href="no-signal.html">Проверить порог 40%</a> · <a href="metrica-test.html">Проверка счётчика Метрики</a></p></nav>
+<article aria-labelledby="product">
+<p class="status">Сигнал обнаружен</p>
+<h1 id="product">Kaspersky Endpoint Security</h1>
+<p class="muted">Источник · синтетические данные для публичного демо</p>
+<p class="delta">-30.0%</p>
+<p class="muted">Изменение индекса самостоятельных заказов</p>
+<p>Причина изменения индекса пока не установлена.</p>
+<aside><h2>Следующий шаг</h2><p>Проверить путь от выбора лицензии до корзины и сверить отправку события электронной торговли. Связать результат с T-08 и предложить пересмотр приоритета.</p></aside>
+</article>
+<section aria-labelledby="comparison">
+<h2 id="comparison">Сравнение по полным неделям</h2>
+<div class="periods"><p>До · 2026-06-29 — 2026-09-21 · 13 недель</p><p>После · 2026-10-05 — 2026-11-09 · 6 недель</p></div>
+<div class="table"><table>
+<thead><tr><th scope="col">Семейство</th><th scope="col">До</th><th scope="col">После</th><th scope="col">Изменение</th></tr></thead>
+<tbody><tr><th scope='row'>Kaspersky Endpoint Security</th><td>150.00</td><td>105.00</td><td>-30.0%</td></tr><tr><th scope='row'>Astra Linux Special Edition</th><td>100.00</td><td>100.00</td><td>+0.0%</td></tr></tbody>
+</table></div>
+<ul class='muted'><li>2026-11-16 — неполная неделя</li></ul>
+</section>
+<details><summary>Гипотезы и способы проверки</summary><ol><li><strong>На пути от выбора лицензии до корзины есть препятствие.</strong><p>Пройти редакции Standard, Advanced и Cloud на десктопе и мобильном.</p></li><li><strong>Событие теряется при рабочей корзине, а падение заказов связано с другим фактором.</strong><p>Сопоставить успешное добавление с отправкой события. При необходимости проверить смену канала и другие релизы.</p></li></ol></details><details><summary>Черновик задачи и контроль</summary><h3>Проверить путь от конфигуратора Kaspersky до корзины</h3><p>Проверить путь от выбора лицензии до корзины и сверить отправку события электронной торговли. Связать результат с T-08 и предложить пересмотр приоритета.</p><p>Тег — сгенерирована ИИ-помощником</p><p><a class='download' download='backlog-draft.json' href='data:application/json;charset=utf-8,%7B%0A%20%20%22title%22%3A%20%22%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B8%D1%82%D1%8C%20%D0%BF%D1%83%D1%82%D1%8C%20%D0%BE%D1%82%20%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B3%D1%83%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B0%20Kaspersky%20%D0%B4%D0%BE%20%D0%BA%D0%BE%D1%80%D0%B7%D0%B8%D0%BD%D1%8B%22%2C%0A%20%20%22description%22%3A%20%22%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B8%D1%82%D1%8C%20%D0%BF%D1%83%D1%82%D1%8C%20%D0%BE%D1%82%20%D0%B2%D1%8B%D0%B1%D0%BE%D1%80%D0%B0%20%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D0%B8%20%D0%B4%D0%BE%20%D0%BA%D0%BE%D1%80%D0%B7%D0%B8%D0%BD%D1%8B%20%D0%B8%20%D1%81%D0%B2%D0%B5%D1%80%D0%B8%D1%82%D1%8C%20%D0%BE%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D1%83%20%D1%81%D0%BE%D0%B1%D1%8B%D1%82%D0%B8%D1%8F%20%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D1%82%D0%BE%D1%80%D0%B3%D0%BE%D0%B2%D0%BB%D0%B8.%20%D0%A1%D0%B2%D1%8F%D0%B7%D0%B0%D1%82%D1%8C%20%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%20%D1%81%20T-08%20%D0%B8%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BB%D0%BE%D0%B6%D0%B8%D1%82%D1%8C%20%D0%BF%D0%B5%D1%80%D0%B5%D1%81%D0%BC%D0%BE%D1%82%D1%80%20%D0%BF%D1%80%D0%B8%D0%BE%D1%80%D0%B8%D1%82%D0%B5%D1%82%D0%B0.%22%2C%0A%20%20%22tag%22%3A%20%22%D1%81%D0%B3%D0%B5%D0%BD%D0%B5%D1%80%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B0%20%D0%98%D0%98-%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D0%BD%D0%B8%D0%BA%D0%BE%D0%BC%22%2C%0A%20%20%22related_task_ids%22%3A%20%5B%0A%20%20%20%20%22T-08%22%0A%20%20%5D%2C%0A%20%20%22status%22%3A%20%22draft%22%2C%0A%20%20%22followup%22%3A%20%7B%0A%20%20%20%20%22status%22%3A%20%22awaiting_fix_and_data%22%2C%0A%20%20%20%20%22full_weeks%22%3A%204%2C%0A%20%20%20%20%22metric%22%3A%20%22self_service_orders_index%22%2C%0A%20%20%20%20%22comparison%22%3A%20%22Astra%20Linux%20Special%20Edition%22%2C%0A%20%20%20%20%22success_rule%22%3A%20%22%D0%A1%D0%BE%D0%B3%D0%BB%D0%B0%D1%81%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%BF%D0%BE%D1%80%D0%BE%D0%B3%20%D0%B2%D0%BE%D1%81%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%BA%20%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D0%BE%D0%BC%D1%83%20%D1%83%D1%80%D0%BE%D0%B2%D0%BD%D1%8E%20%D0%B4%D0%BE%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B0%20%D0%BA%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B7%D0%B0%D0%BC%D0%B5%D1%80%D0%B0.%22%0A%20%20%7D%0A%7D'>Скачать черновик задачи</a></p><h3>Повторный замер</h3><p>4 полные недели после исправления. Согласовать порог восстановления к базовому уровню до начала контрольного замера.</p></details><details><summary>Источники и ограничения</summary><ul><li><strong>R-08</strong> · Релизы · 2026-09-29<p>Синтетический пример изменения учёта визитов.</p></li><li><strong>R-09</strong> · Релизы · 2026-10-01<p>Синтетический пример запуска нового подбора лицензии.</p></li><li><strong>cfg_add_to_cart_rate</strong> · Метрики_справочник<p>В демонстрационных данных нет надёжного измерения перехода.</p></li><li><strong>T-08</strong> · Бэклог_задачи<p>Синтетическая задача о проверке разметки корзины.</p></li></ul><h3>Что учитывать при выводах</h3><ul><li>Продажи включают только самостоятельные заказы.</li><li>Astra служит сравнительным ориентиром. Сравнение не устанавливает причинность.</li><li>Переход от конфигуратора Kaspersky к корзине не измерен надёжно.</li><li>Прямые свидетельства причины в исследованиях и конкурентном анализе ещё не проверены в этом прогоне.</li></ul></details>
+
+</main>
 </body>
 </html>
+
 
