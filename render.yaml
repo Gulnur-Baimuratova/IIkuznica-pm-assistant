@@ -7,5 +7,5 @@ services:
     startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60 stand:application
     healthCheckPath: /healthz
     envVars:
-      - key: OLLAMA KEY
+      - key: aea2d3cb17fc424db4c08b36cc5fe7e8.kY9Kim-l-DW-9GsBTYr7Dbde
         sync: false
