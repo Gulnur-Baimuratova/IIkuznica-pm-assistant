@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбор сигнала · ИИ-кузница</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 "Segoe UI", sans-serif; color: #24242b; background: #f5f5f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #fff; border-top: 4px solid #bd1648; border-bottom: 1px solid #e0dfe4; font-weight: 700; padding: 16px max(20px, calc((100% - 930px)/2)); }
+main { max-width: 970px; margin: auto; padding: 28px 20px 52px; }
+article, section, details { background: #fff; border: 1px solid #e0dfe4; border-radius: 14px; margin-bottom: 14px; padding: 20px; }
+article { padding: clamp(20px, 4vw, 36px); }
+h1, h2, h3, p { margin: 0 0 10px; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.12; }
+h2 { font-size: 1.15rem; }
+h3, summary { font-size: 1rem; font-weight: 700; }
+.status { color: #a30837; font-weight: 700; }
+.delta { color: #a30837; font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 750; letter-spacing: -.06em; line-height: 1; margin: 20px 0 8px; }
+.muted { color: #565663; }
+aside { background: #fff0f4; border-left: 4px solid #bd1648; padding: 16px; border-radius: 8px; margin-top: 18px; }
+aside p, li p { margin-bottom: 0; }
+.periods { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 8px; border-bottom: 1px solid #e0dfe4; text-align: right; }
+th:first-child { text-align: left; }
+summary { cursor: pointer; }
+.download { color: #a30837; font-weight: 700; text-underline-offset: 3px; }
+summary:focus-visible { outline: 2px solid #bd1648; outline-offset: 4px; }
+ul, ol { padding-inline-start: 24px; }
+li + li { margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>ИИ-помощник продакт-менеджера <span class="muted">· Софтлайн Решения</span></header>
+<main>
+<article aria-labelledby="product">
+<p class="status">$status</p>
+<h1 id="product">$product</h1>
+<p class="muted">Источник · историческая выгрузка Softline</p>
+<p class="delta">$delta</p>
+<p class="muted">Изменение индекса самостоятельных заказов</p>
+<p>$conclusion</p>
+$action
+</article>
+<section aria-labelledby="comparison">
+<h2 id="comparison">Сравнение по полным неделям</h2>
+<div class="periods"><p>До · $base</p><p>После · $after</p></div>
+<div class="table"><table>
+<thead><tr><th scope="col">Семейство</th><th scope="col">До</th><th scope="col">После</th><th scope="col">Изменение</th></tr></thead>
+<tbody>$rows</tbody>
+</table></div>
+$omissions
+</section>
+$details
+$metrica
+</main>
+</body>
+</html>

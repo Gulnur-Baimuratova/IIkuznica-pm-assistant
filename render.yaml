@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: iikuznica-pm-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60 stand:application
+    healthCheckPath: /healthz
+    envVars:
+      - key: OLLAMA_API_KEY
+        sync: false
