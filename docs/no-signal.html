@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разбор сигнала · ИИ-кузница</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 "Segoe UI", sans-serif; color: #24242b; background: #f5f5f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #fff; border-top: 4px solid #bd1648; border-bottom: 1px solid #e0dfe4; font-weight: 700; padding: 16px max(20px, calc((100% - 930px)/2)); }
+main { max-width: 970px; margin: auto; padding: 28px 20px 52px; }
+article, section, details { background: #fff; border: 1px solid #e0dfe4; border-radius: 14px; margin-bottom: 14px; padding: 20px; }
+article { padding: clamp(20px, 4vw, 36px); }
+h1, h2, h3, p { margin: 0 0 10px; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.12; }
+h2 { font-size: 1.15rem; }
+h3, summary { font-size: 1rem; font-weight: 700; }
+.status { color: #a30837; font-weight: 700; }
+.delta { color: #a30837; font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 750; letter-spacing: -.06em; line-height: 1; margin: 20px 0 8px; }
+.muted { color: #565663; }
+aside { background: #fff0f4; border-left: 4px solid #bd1648; padding: 16px; border-radius: 8px; margin-top: 18px; }
+aside p, li p { margin-bottom: 0; }
+.periods { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 8px; border-bottom: 1px solid #e0dfe4; text-align: right; }
+th:first-child { text-align: left; }
+summary { cursor: pointer; }
+.download { color: #a30837; font-weight: 700; text-underline-offset: 3px; }
+summary:focus-visible { outline: 2px solid #bd1648; outline-offset: 4px; }
+ul, ol { padding-inline-start: 24px; }
+li + li { margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>ИИ-помощник продакт-менеджера <span class="muted">· Софтлайн Решения</span></header>
+<main><nav aria-label="Режимы демонстрации"><p>Порог падения 40% · <a href="index.html">Вернуться к порогу 20%</a> · <a href="metrica-test.html">Проверка счётчика Метрики</a></p></nav>
+<article aria-labelledby="product">
+<p class="status">Порог не достигнут</p>
+<h1 id="product">Kaspersky Endpoint Security</h1>
+<p class="muted">Источник · синтетические данные для публичного демо</p>
+<p class="delta">-30.0%</p>
+<p class="muted">Изменение индекса самостоятельных заказов</p>
+<p>Порог сигнала не подтверждён. Проверьте достаточность наблюдений и параметры сравнения.</p>
+
+</article>
+<section aria-labelledby="comparison">
+<h2 id="comparison">Сравнение по полным неделям</h2>
+<div class="periods"><p>До · 2026-06-29 — 2026-09-21 · 13 недель</p><p>После · 2026-10-05 — 2026-11-09 · 6 недель</p></div>
+<div class="table"><table>
+<thead><tr><th scope="col">Семейство</th><th scope="col">До</th><th scope="col">После</th><th scope="col">Изменение</th></tr></thead>
+<tbody><tr><th scope='row'>Kaspersky Endpoint Security</th><td>150.00</td><td>105.00</td><td>-30.0%</td></tr><tr><th scope='row'>Astra Linux Special Edition</th><td>100.00</td><td>100.00</td><td>+0.0%</td></tr></tbody>
+</table></div>
+<ul class='muted'><li>2026-11-16 — неполная неделя</li></ul>
+</section>
+<details><summary>Источники и ограничения</summary><ul><li><strong>R-08</strong> · Релизы · 2026-09-29<p>Синтетический пример изменения учёта визитов.</p></li><li><strong>R-09</strong> · Релизы · 2026-10-01<p>Синтетический пример запуска нового подбора лицензии.</p></li><li><strong>cfg_add_to_cart_rate</strong> · Метрики_справочник<p>В демонстрационных данных нет надёжного измерения перехода.</p></li><li><strong>T-08</strong> · Бэклог_задачи<p>Синтетическая задача о проверке разметки корзины.</p></li></ul><h3>Что учитывать при выводах</h3><ul><li>Продажи включают только самостоятельные заказы.</li><li>Astra служит сравнительным ориентиром. Сравнение не устанавливает причинность.</li><li>Переход от конфигуратора Kaspersky к корзине не измерен надёжно.</li><li>Прямые свидетельства причины в исследованиях и конкурентном анализе ещё не проверены в этом прогоне.</li></ul></details>
+
+</main>
+</body>
+</html>
