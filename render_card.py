@@ -63,10 +63,12 @@ def render(card, *, model_label="Локальная модель"):
         baseline = signal["baseline"]["means"][name]
         followup = signal["followup"]["means"][name]
         change = signal["change_percent"][name]
-        delta = f"{change:+.1f}%" if change is not None else "Нет базы"
+        base_text = f"{baseline:.2f}".replace(".", ",") if baseline is not None else "—"
+        after_text = f"{followup:.2f}".replace(".", ",") if followup is not None else "—"
+        delta = f"{change:+.1f}%".replace(".", ",") if change is not None else "Нет базы"
         return (
-            f"<tr><th scope='row'>{escape(name)}</th><td>{baseline:.2f}</td>"
-            f"<td>{followup:.2f}</td><td>{delta}</td></tr>"
+            f"<tr><th scope='row'>{escape(name)}</th><td>{base_text}</td>"
+            f"<td>{after_text}</td><td>{delta}</td></tr>"
         )
 
     review = card.get("agent_review")
@@ -194,7 +196,7 @@ def render(card, *, model_label="Локальная модель"):
         "metrica": render_metrica(card.get("metrica_demo")),
         "product": escape(product),
         "status": status,
-        "delta": f"{delta:+.1f}%" if delta is not None else "—",
+        "delta": f"{delta:+.1f}%".replace(".", ",") if delta is not None else "—",
         "conclusion": escape(card["conclusion"]),
         "action": f"<aside><h2>Следующий шаг</h2><p>{escape(action)}</p></aside>" if action else "",
         "base": period(signal["baseline"]),

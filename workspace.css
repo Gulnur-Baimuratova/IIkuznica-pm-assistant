@@ -1,18 +1,12 @@
-body {
+    body {
       margin: 0 auto;
       padding: clamp(8px, 2vw, 24px);
       max-width: 1160px;
       background: light-dark(#eeedf1, #141218);
     }
 
-:root { color-scheme: light dark; }
-#release-workspace .rw-demo-notice { padding: 7px 24px; color: var(--rw-muted); }
-#release-workspace select, #release-workspace input, #release-workspace textarea { font: inherit; }
-#release-workspace .rw-form .rw-check { display: flex; align-items: center; gap: 6px; font-weight: 400; }
-#release-workspace .rw-form .rw-check input { width: auto; min-height: 0; }
-#release-workspace #workspace-feedback:empty { display: none; }
 
-#release-workspace {
+  #release-workspace {
     --rw-accent: light-dark(#a81240, #ff8eae);
     --rw-ink: light-dark(#26232b, #f5eff4);
     --rw-muted: light-dark(#605865, #c8bbc8);

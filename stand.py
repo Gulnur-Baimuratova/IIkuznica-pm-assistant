@@ -1,22 +1,21 @@
-"""WSGI demonstration that processes synthetic data on demand."""
+"""WSGI workspace and agent review of the approved public aggregates."""
 
 import argparse
 from collections import deque
+from datetime import timedelta
 from functools import partial
 from html import escape
 import json
 from math import isfinite
 import os
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from threading import Lock
 from time import monotonic
 from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
 
 from agent_review import AgentError, run_agent
-from build_public_demo import write_fixture
-from decision_card import build_card
+from decision_card import CART_METRIC, COMPARISON, PERIODS, PRODUCT, assemble_card
 from groq_agent import MODEL as GROQ_MODEL, choose_on_groq
 from ollama_cloud_agent import MODEL as OLLAMA_MODEL, choose_on_cloud
 from render_card import render
@@ -26,6 +25,7 @@ RUN_WINDOW = 3600
 recent_runs = deque()
 model_lock = Lock()
 WORKSPACE_FILES = {
+    "/": ("workspace.html", "text/html; charset=utf-8"),
     "/workspace": ("workspace.html", "text/html; charset=utf-8"),
     "/workspace.css": ("workspace.css", "text/css; charset=utf-8"),
     "/workspace.js": ("workspace.js", "text/javascript; charset=utf-8"),
@@ -33,19 +33,53 @@ WORKSPACE_FILES = {
 WORKSPACE_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 
 
-def synthetic_card(threshold):
-    with TemporaryDirectory() as directory:
-        path = Path(directory) / "synthetic-demo.xlsx"
-        write_fixture(path)
-        return build_card(path, threshold)
+def public_card(threshold):
+    baseline_start, baseline_end = PERIODS[0]
+    followup_start, followup_end = PERIODS[1]
+    baseline_count = (baseline_end - baseline_start).days // 7 + 1
+    followup_count = (followup_end - followup_start).days // 7
+    baseline_mean = 2156 / baseline_count
+    followup_mean = 658 / followup_count
+    change = (followup_mean / baseline_mean - 1) * 100
+    signal = {
+        "baseline": {
+            "start": baseline_start.isoformat(),
+            "end": baseline_end.isoformat(),
+            "weeks": [(baseline_start + timedelta(weeks=i)).isoformat() for i in range(baseline_count)],
+            "excluded_weeks": [],
+            "means": {PRODUCT: baseline_mean, COMPARISON: None},
+        },
+        "followup": {
+            "start": followup_start.isoformat(),
+            "end": followup_end.isoformat(),
+            "weeks": [(followup_start + timedelta(weeks=i)).isoformat() for i in range(followup_count)],
+            "excluded_weeks": [{"week": followup_end.isoformat(), "reason": "partial"}],
+            "means": {PRODUCT: followup_mean, COMPARISON: None},
+        },
+        "change_percent": {PRODUCT: change, COMPARISON: 3.0},
+        "metric": "self_service_orders_index",
+        "product": PRODUCT,
+        "comparison": COMPARISON,
+        "drop_threshold_percent": threshold,
+        "signal_detected": change <= -threshold,
+        "source": "Исторические агрегаты Softline по продажам",
+    }
+    releases = {
+        "R-08": {"release_date": "2026-09-29", "description": "Изменён учёт визитов."},
+        "R-09": {"release_date": "2026-10-01", "description": "Выпущен конфигуратор Kaspersky."},
+        "R-10": {"release_date": "2026-10-08", "description": "Разовая рассылка."},
+    }
+    tasks = {"T-08": {"task_id": "T-08", "description_short": "Проверка события корзины.", "status": "Открыта"}}
+    metrics = {CART_METRIC: {"comment": "Событие корзины регистрируется ненадёжно."}}
+    return assemble_card(signal, releases, tasks, metrics)
 
 
 def demo_page(card, notice=""):
     toolbar = """
     <section aria-labelledby="demo-title">
       <h2 id="demo-title">Запуск агентного анализа</h2>
-      <p>Выберите сценарий на синтетических данных. Расчёт выполняется при каждом запуске.</p>
-      <p><a href="/workspace">Открыть кабинет продакта</a></p>
+      <p>Сигнал пересчитывается по опубликованным агрегатам Softline за полные недели.</p>
+      <p><a href="/">Вернуться в кабинет</a></p>
       <form method="post" action="/run">
         <button type="submit">Запустить анализ</button>
         <button type="submit" formaction="/run/no-signal">Проверить порог 40%</button>
@@ -55,7 +89,7 @@ def demo_page(card, notice=""):
         toolbar += f'<p role="status">{escape(notice)}</p>'
     return render(card, model_label="Облачная модель").replace(
         "Источник · историческая выгрузка Softline",
-        "Источник · синтетические данные для публичного стенда",
+        "Источник · исторические агрегаты Softline",
     ).replace("<main>", f"<main>{toolbar}</section>", 1)
 
 
@@ -98,11 +132,11 @@ def workspace_analysis(path, environ):
     except ValueError:
         return "400 Bad Request", {"message": "Порог должен быть больше 0 и не превышать 100%."}
 
-    card = synthetic_card(threshold)
+    card = public_card(threshold)
     if path.endswith("/run"):
         status, message = analyze_card(card)
     else:
-        status, message = "200 OK", "Показан расчёт по синтетическим данным."
+        status, message = "200 OK", "Показан расчёт по опубликованным агрегатам Softline."
     return status, {"card": card, "message": message}
 
 
@@ -115,8 +149,8 @@ def application(environ, start_response):
     if method == "GET" and path == "/healthz":
         body = "ok"
         content_type = "text/plain; charset=utf-8"
-    elif method == "GET" and path == "/":
-        body = demo_page(synthetic_card(20), "Нажмите «Запустить анализ», чтобы получить живой результат модели.")
+    elif method == "GET" and path == "/demo":
+        body = demo_page(public_card(20), "Нажмите «Запустить анализ», чтобы получить живой результат модели.")
     elif method == "GET" and path in WORKSPACE_FILES:
         filename, content_type = WORKSPACE_FILES[path]
         body = Path(__file__).with_name(filename).read_text(encoding="utf-8")
@@ -129,7 +163,7 @@ def application(environ, start_response):
         if environ.get("HTTP_SEC_FETCH_SITE") == "cross-site":
             status, body = "403 Forbidden", "Откройте стенд и запустите анализ с его страницы."
         else:
-            card = synthetic_card(40 if path.endswith("/no-signal") else 20)
+            card = public_card(40 if path.endswith("/no-signal") else 20)
             status, notice = analyze_card(card)
             body = demo_page(card, notice)
     else:
@@ -149,7 +183,7 @@ def application(environ, start_response):
 def check_cloud(key):
     if not key:
         raise AgentError("Задайте OLLAMA_API_KEY для проверки облачного API.")
-    review = run_agent(synthetic_card(20), OLLAMA_MODEL, partial(choose_on_cloud, key))
+    review = run_agent(public_card(20), OLLAMA_MODEL, partial(choose_on_cloud, key))
     return {
         "model": review["model"],
         "checks": [step["tool"] for step in review["trace"]],
@@ -161,7 +195,7 @@ def check_cloud(key):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check-cloud", action="store_true", help="Проверить Ollama Cloud на синтетике.")
+    parser.add_argument("--check-cloud", action="store_true", help="Проверить Ollama Cloud на публичных агрегатах.")
     args = parser.parse_args()
     if args.check_cloud:
         try:

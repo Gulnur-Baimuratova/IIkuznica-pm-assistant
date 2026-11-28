@@ -39,7 +39,10 @@ def build_card(path, threshold=20):
         metrics = records(workbook, "Метрики_справочник", "metric_id")
     finally:
         workbook.close()
+    return assemble_card(signal, releases, tasks, metrics)
 
+
+def assemble_card(signal, releases, tasks, metrics):
     evidence = []
     for release_id in ("R-08", "R-09", "R-10"):
         release = releases.get(release_id)

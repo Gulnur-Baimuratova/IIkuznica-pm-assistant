@@ -3,18 +3,450 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ИИ-помощник продакта</title>
+  <meta name="color-scheme" content="light dark">
+  <title>ИИ-помощник Softline</title>
+
   <link rel="stylesheet" href="/workspace.css">
-  <script src="/workspace.js" defer></script>
 </head>
 <body>
-<div id="release-workspace">
+<div id="release-workspace" aria-label="Кабинет продакта Softline">
+  <script type="application/json" id="rw-research-seed">{"version": 1, "coverage": {"interviews": ["Демо-интервью.json"], "market": ["Демо-рынок.json"], "feedback": []}, "scopes": {"orders": [{"kind": "interviews", "source": "Демо-интервью.json", "row": 1, "topic": "корзина"}, {"kind": "market", "source": "Демо-рынок.json", "row": 1, "topic": "лицензия"}], "astra": [{"kind": "interviews", "source": "Демо-интервью.json", "row": 2, "topic": "совместимость"}], "recommendations": [{"kind": "market", "source": "Демо-рынок.json", "row": 2, "topic": "рекомендации"}], "lk_search": [{"kind": "interviews", "source": "Демо-интервью.json", "row": 3, "topic": "поиск"}], "login": [{"kind": "market", "source": "Демо-рынок.json", "row": 3, "topic": "регистрация"}]}}</script>
   <header class="rw-top">
     <strong>ИИ-помощник продакта</strong>
-    <div class="rw-tabs" id="workspace-tabs" role="tablist" aria-label="Разделы кабинета"></div>
+    <div class="rw-tabs" role="tablist" aria-label="Разделы кабинета продакта">
+      <button type="button" role="tab" id="rw-signals-tab" aria-selected="true" aria-controls="rw-signals-view">Сигналы</button>
+      <button type="button" role="tab" id="rw-card-tab" aria-selected="false" aria-controls="rw-card-view" tabindex="-1">Разбор</button>
+      <button type="button" role="tab" id="rw-map-tab" aria-selected="false" aria-controls="rw-map-view" tabindex="-1">Релизы</button>
+      <button type="button" role="tab" id="rw-release-report-tab" aria-selected="false" aria-controls="rw-release-report-view" tabindex="-1">Анализ релиза</button>
+      <button type="button" role="tab" id="rw-followup-tab" aria-selected="false" aria-controls="rw-followup-view" tabindex="-1">Контроль</button>
+      <button type="button" role="tab" id="rw-goals-tab" aria-selected="false" aria-controls="rw-goals-view" tabindex="-1">Цели и метрики</button>
+      <button type="button" role="tab" id="rw-data-tab" aria-selected="false" aria-controls="rw-data-view" tabindex="-1">Источники</button>
+      <button type="button" role="tab" id="rw-settings-tab" aria-selected="false" aria-controls="rw-settings-view" tabindex="-1">Настройки</button>
+    </div>
   </header>
-  <p class="rw-demo-notice">Публичный демостенд · синтетические данные</p>
-  <main id="workspace-panels"></main>
+
+  <main class="rw-main" role="tabpanel" id="rw-card-view" aria-labelledby="rw-card-tab" hidden>
+    <div class="rw-shortcuts rw-analysis-tools">
+      <button class="rw-map-open" type="button" data-open-tab="rw-signals-tab">К сигналам</button>
+      <label>Показатель для разбора <select id="rw-analysis-select"></select></label>
+    </div>
+    <p id="rw-analysis-empty" class="rw-muted rw-spaced">Выберите показатель, чтобы открыть его данные и план проверки.</p>
+    <div id="rw-analysis-metric" hidden>
+      <div class="rw-heading"><div><p class="rw-meta" id="rw-analysis-scope"></p><h2 id="rw-analysis-title"></h2></div></div>
+      <div class="rw-grid rw-references">
+        <section class="rw-card" id="rw-analysis-fact"></section>
+        <section class="rw-card rw-action">
+          <div id="rw-analysis-action"></div>
+          <div id="rw-analysis-outcomes" hidden>
+        <details class="rw-test-panel rw-spaced" id="rw-check-outcome" open><summary>Выбрать исход проверки · макет</summary>
+          <div class="rw-choices" aria-label="Возможные результаты ручной проверки">
+            <button type="button" data-outcome aria-pressed="false"></button>
+            <button type="button" data-outcome aria-pressed="false"></button>
+            <button type="button" data-outcome aria-pressed="false"></button>
+          </div>
+          <div class="rw-result" aria-live="polite"><b data-result="title">Выберите исход для предпросмотра</b><p data-result="description">От него зависит действие с бэклогом.</p></div>
+        </details>
+        <div data-task-actions hidden>
+          <div class="rw-shortcuts">
+            <button class="rw-map-open rw-primary" type="button" id="rw-jira-open" data-task-jira hidden>Отправить в Jira</button>
+            <button class="rw-map-open" type="button" id="rw-tracking-control" data-task-control hidden>Поставить на контроль</button>
+          </div>
+          <p class="rw-muted" id="rw-jira-status" data-task-status role="status" hidden></p>
+        </div>
+          </div>
+          <div class="rw-divider" id="rw-analysis-followup" hidden><b>Как проверить результат</b><p></p></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <section class="rw-main" role="tabpanel" id="rw-map-view" aria-labelledby="rw-map-tab" hidden>
+    <div id="rw-release-list">
+    <div class="rw-heading"><div><h2>Сводка по релизам</h2><p class="rw-subtitle">Статусы и связанные разборы по выгрузке Softline за 2026 год</p></div></div>
+    <div class="rw-release-filters" aria-label="Фильтры релизов">
+      <label>Продукт<select id="rw-release-product"><option value="all">Все продукты</option><option value="astra">Astra</option><option value="kaspersky">Kaspersky</option><option value="lk">Личный кабинет</option><option value="common">Общие изменения</option></select></label>
+      <label>Статус<select id="rw-release-status-filter"><option value="all">Все статусы</option></select></label>
+      <label class="rw-release-toggle"><input id="rw-release-analysis" type="checkbox"> Есть разбор</label>
+      <output id="rw-release-count" class="rw-muted" aria-live="polite"></output>
+    </div>
+    <ol class="rw-map" aria-label="Хронология релизов и связанных событий">
+      <li data-release-id="ДЕМО-R-12" data-release-product="kaspersky" data-demo-release hidden>
+        <span class="rw-muted">Демо-сценарий</span>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">ДЕМО-R-12 · Kaspersky · Исправление</p><span class="rw-health" id="rw-demo-release-status"></span></div>
+          <h3>Исправление события корзины</h3>
+          <p id="rw-demo-release-note"></p>
+          <button type="button" class="rw-map-open" id="rw-demo-release-control" data-open-tab="rw-followup-tab" hidden>К контролю T-08</button>
+        </article>
+      </li>
+      <li data-release-id="R-11" data-release-product="lk">
+        <time datetime="2026-10-21">21 октября</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-11 · Личный кабинет · Аналитика</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Разметка рекомендаций</h3>
+          <p>Добавились события показа и просмотра блока. Связана T-05.</p>
+        </article>
+      </li>
+      <li data-release-id="R-10" data-release-product="lk">
+        <time datetime="2026-10-08">8 октября</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-10 · Личный кабинет · Кампания</p><span class="rw-health" data-health="normal">Проведена</span></div>
+          <h3>Рассылка в личный кабинет</h3>
+          <p>Разовая кампания. Её стоит учитывать при анализе всплеска визитов.</p>
+        </article>
+      </li>
+      <li data-release-id="R-09" data-release-product="kaspersky">
+        <time datetime="2026-10-01">1 октября</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-09 · Kaspersky · Функция</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Конфигуратор Kaspersky</h3>
+          <p>T-07 завершена. После релиза индекс самостоятельных заказов снизился на 33,9%. <span id="rw-r09-task-status">У открытой T-08 по разметке корзины релиз исправления ещё не назначен.</span></p>
+        </article>
+      </li>
+      <li data-release-id="R-08" data-release-product="common">
+        <time datetime="2026-09-29">29 сентября</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-08 · Общие изменения · Инфраструктура</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Новый механизм входа</h3>
+          <p>С 29.09 по 05.10 терялись источники трафика. В разборе Astra используется сопоставимая база после перехода.</p>
+        </article>
+      </li>
+      <li data-release-id="R-07" data-release-product="lk">
+        <time datetime="2026-09-16">16 сентября</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-07 · Личный кабинет · Функция</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Поиск интернет-магазина из ЛК</h3>
+          <p>Связана T-06. В исторической выгрузке нет ряда событий поиска.</p>
+        </article>
+      </li>
+      <li data-release-id="R-06" data-release-product="astra">
+        <time datetime="2026-08-24">24 августа</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-06 · Astra · Аналитика</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Учёт добавлений в корзину Astra</h3>
+          <p>Начат сбор кликов по товарам и добавлений в корзину из конфигуратора.</p>
+        </article>
+      </li>
+      <li data-release-id="R-05" data-release-product="lk">
+        <time datetime="2026-08-20">20 августа</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-05 · Личный кабинет · Доработка</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Доработка блока рекомендаций</h3>
+          <p>Добавлена бесконечная прокрутка и исправлено отображение на мобильных. Связана T-05.</p>
+        </article>
+      </li>
+      <li data-release-id="R-04" data-release-product="lk">
+        <time datetime="2026-08-06">6 августа</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-04 · Личный кабинет · Функция</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Блок рекомендаций в ЛК</h3>
+          <p>Запущен блок рекомендаций и начат сбор кликов. Связаны T-04 и T-05.</p>
+        </article>
+      </li>
+      <li data-release-id="R-03" data-release-product="common">
+        <time datetime="2026-06-04">4 июня</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-03 · Общие изменения · Аналитика</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Разметка шагов конфигуратора</h3>
+          <p>События переведены на единую схему с параметрами шага. Связана T-03.</p>
+        </article>
+      </li>
+      <li data-release-id="R-02" data-release-product="astra">
+        <time datetime="2026-05-12">12 мая</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-02 · Astra · Доработка</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Доработка шагов подбора Astra</h3>
+          <p>Изменена логика переходов и пропуска шагов. Связана T-02.</p>
+        </article>
+      </li>
+      <li data-release-id="R-01" data-release-product="astra">
+        <time datetime="2026-04-06">6 апреля</time>
+        <article class="rw-card">
+          <div class="rw-heading"><p class="rw-meta">R-01 · Astra · Функция</p><span class="rw-health" data-health="normal">Выпущен</span></div>
+          <h3>Пошаговый подбор Astra</h3>
+          <p>Запущен конфигуратор на странице семейства. Связана T-01.</p>
+        </article>
+      </li>
+    </ol>
+    </div>
+    <details class="rw-card rw-references" id="rw-journal-demo">
+      <summary>Демонстрационный сценарий журнала</summary>
+      <form class="rw-form" id="rw-journal-form">
+        <label>Снимок журнала<select name="snapshot">
+          <option value="original">Исходная выгрузка</option>
+          <option value="planned">Демо · исправление T-08 запланировано</option>
+          <option value="released">Демо · исправление T-08 выпущено</option>
+        </select></label>
+        <button type="submit" class="rw-map-open">Применить снимок</button>
+        <output class="rw-result" id="rw-journal-status" aria-live="polite">Загружена историческая выгрузка Softline.</output>
+      </form>
+    </details>
+  </section>
+
+  <section class="rw-main" role="tabpanel" id="rw-release-report-view" aria-labelledby="rw-release-report-tab" hidden>
+    <div class="rw-shortcuts rw-analysis-tools">
+      <button type="button" class="rw-map-open" data-open-tab="rw-map-tab">К сводке релизов</button>
+      <label>Релиз для анализа <select id="rw-release-report-select"></select></label>
+    </div>
+    <p class="rw-muted" id="rw-release-report-empty">Выберите релиз, чтобы посмотреть его результат и данные, на которых основан вывод.</p>
+    <div id="rw-release-report-content" class="rw-references" hidden></div>
+  </section>
+
+  <section class="rw-main" role="tabpanel" id="rw-signals-view" aria-labelledby="rw-signals-tab">
+    <div class="rw-heading"><div><h2>Сигналы продукта</h2><p class="rw-subtitle">Отклонения и состояние метрик по исторической выгрузке Softline</p></div></div>
+    <section class="rw-references" aria-labelledby="rw-deviations">
+    <h3 id="rw-deviations">Отклонения показателей</h3>
+    <div class="rw-grid rw-deviation-grid">
+      <article class="rw-card rw-action">
+        <p class="rw-meta">Kaspersky · R-09 · порог падения 20%</p><h3>Снизился индекс самостоятельных заказов</h3>
+        <div class="rw-reading"><strong>−33,9%</strong><span>165,85 → 109,67</span></div>
+        <p><b>Действие.</b> Проверить, добавляется ли лицензия в корзину и приходит ли событие в Метрику.</p>
+        <button class="rw-map-open rw-primary" type="button" data-open-tab="rw-card-tab" data-analysis="orders">Разобрать показатель</button>
+      </article>
+      <article class="rw-card rw-action">
+        <p class="rw-meta">Astra · 16–22.11 · ориентир 30%</p><h3>На переходе 1 → 2 сосредоточены потери подбора</h3>
+        <div class="rw-reading"><strong>34,7%</strong><span>25 из 72 наблюдаемых потерь</span></div>
+        <p><b>Действие.</b> Пройти переход и проверить, понятен ли вопрос на следующем шаге.</p>
+        <button class="rw-map-open rw-primary" type="button" data-open-tab="rw-card-tab" data-analysis="cfg_step_dropoff">Разобрать показатель</button>
+      </article>
+      <article class="rw-card rw-action">
+        <p class="rw-meta">Astra · десктоп · 16–22.11 · порог падения 5 п.п.</p><h3>Снизилась доля визитов с подбором</h3>
+        <div class="rw-reading"><strong>−5,8 п.п.</strong><span>47,2% → 41,3%</span></div>
+        <p><b>Действие.</b> Проверить, виден ли вход в подбор на странице семейства и регистрируются ли открытия.</p>
+        <button class="rw-map-open rw-primary" type="button" data-open-tab="rw-card-tab" data-analysis="cfg_reach_rate">Разобрать показатель</button>
+      </article>
+    </div>
+    </section>
+    <section class="rw-card rw-references" id="rw-metric-catalog" aria-labelledby="rw-metric-overview">
+      <h3 id="rw-metric-overview">Состояние всех 16 метрик</h3>
+      <p class="rw-muted">«Норма» означает, что порог не пересечён в данном периоде. База и порог видны при раскрытии оценки. «Мало наблюдений» — пока рано оценивать динамику.</p>
+      <div id="rw-metric-filters" class="rw-progress" aria-label="Фильтр по статусу"></div>
+      <div id="rw-metric-list" class="rw-metric-list"></div>
+    </section>
+  </section>
+
+  <section class="rw-main" role="tabpanel" id="rw-settings-view" aria-labelledby="rw-settings-tab" hidden>
+    <div class="rw-heading"><div><h2>Настройки</h2><p class="rw-subtitle">Справочник метрик, правила обнаружения и уведомления</p></div></div>
+    <details class="rw-card rw-references" id="rw-metric-settings"><summary>Справочник метрик</summary>
+      <p class="rw-spaced">Метрики из справочника доступны для выбора в «Целях и метриках». Для расчёта нового показателя нужно подключить его данные.</p>
+      <form class="rw-form" id="rw-metric-definition-form">
+        <label class="rw-full-width">Запись справочника<select name="record"></select></label>
+        <label>Название<input name="title" required maxlength="180"></label>
+        <label>Единица измерения<input name="unit" required maxlength="60" placeholder="%, п. п., заказы"></label>
+        <label class="rw-full-width">Формула и правила расчёта<textarea name="formula" rows="2" required maxlength="600"></textarea></label>
+        <label>Источник данных<input name="source" required maxlength="220"></label>
+        <label>Периодичность<input name="frequency" required maxlength="100" placeholder="Например, раз в неделю"></label>
+        <label>Разрезы<input name="segments" maxlength="220" placeholder="Например, продукт или канал"></label>
+        <label>Целевое значение<input name="target" maxlength="180"></label>
+        <button type="submit" class="rw-map-open rw-primary">Сохранить метрику</button>
+        <p class="rw-muted rw-full-width" id="rw-metric-definition-feedback" role="status"></p>
+      </form>
+    </details>
+    <details class="rw-card rw-references" id="rw-digest-settings"><summary>Ежедневная сводка менеджеру · 09:00 МСК</summary>
+      <p class="rw-spaced">Предпросмотр письма с сигналами, текущими статусами релизов и задачами на контроле. Расписание сохраняется в браузере, автоматическая отправка в макете не запускается.</p>
+      <form class="rw-form" id="rw-digest-form">
+        <label>Рабочая почта<input name="recipient" type="email" placeholder="manager@example.com" autocomplete="off" required></label>
+        <label>Время ежедневно, МСК<input name="time" type="time" value="09:00" required></label>
+        <button type="submit" class="rw-map-open">Сохранить в макете</button>
+      </form>
+      <div class="rw-shortcuts">
+        <button type="button" class="rw-map-open" data-open-email="digest">Предпросмотр сводки</button>
+      </div>
+      <p id="rw-digest-status" class="rw-muted rw-spaced" role="status">Укажите почту и время для демонстрации.</p>
+      <p id="rw-digest-mail-status" class="rw-muted" role="status" hidden></p>
+    </details>
+    <details class="rw-card rw-references" id="rw-rule-settings"><summary>Настроить правило и получателя</summary>
+      <form class="rw-form" id="rw-rule-form">
+        <label>Метрика<select name="metric"><option value="orders">Индекс самостоятельных заказов Kaspersky</option><option value="reach">Доля визитов с подбором Kaspersky</option><option value="ctr">CTR рекомендаций ЛК</option></select></label>
+        <label>Разрез<select name="segment"><option value="all">Все доступные наблюдения</option></select></label>
+        <label>Сравнение<select name="window"><option value="case">Исторические окна кейса</option><option value="weeks">Последняя полная неделя / предыдущая</option></select></label>
+        <label>Правило<select name="rule"><option value="relative">Относительное падение, %</option><option value="level">Индекс ниже порога две недели подряд</option></select></label>
+        <label>Порог<input type="number" name="threshold" min="0.01" max="100" step="0.01" required value="20"></label>
+        <label>Режим запуска для настройки<select name="schedule"><option>По запросу</option><option>После обновления источника</option><option>По расписанию</option></select></label>
+        <label>Уведомление<select name="notification"><option value="off">Без отправки</option><option value="email">Письмо менеджеру</option></select></label>
+        <label>Рабочая почта<input name="recipient" type="email" placeholder="manager@example.com" autocomplete="off" disabled></label>
+        <button type="submit" class="rw-map-open">Предпросмотр правила</button>
+        <output class="rw-result" id="rw-rule-result" aria-live="polite">Источник · Excel Softline, лист «Продажи». Выберите параметры для предпросмотра.</output>
+      </form>
+      <button type="button" class="rw-map-open" data-open-email="rule" hidden>Открыть письмо по правилу</button>
+      <p id="rw-rule-email-status" class="rw-muted" role="status" hidden></p>
+      <p class="rw-muted rw-spaced">Предпросмотр доступен для трёх метрик с историческими данными. Здесь можно проверить порог и текст письма. Фоновый запуск и отправка показаны в режиме демонстрации.</p>
+    </details>
+  </section>
+
+  <section class="rw-main" role="tabpanel" id="rw-goals-view" aria-labelledby="rw-goals-tab" hidden>
+    <div class="rw-heading"><h2>Цели и метрики</h2></div>
+    <section class="rw-card rw-references" aria-labelledby="rw-self-service-goal">
+      <p class="rw-meta">Бизнес-цель</p>
+      <h3 id="rw-self-service-goal">Больше типовых покупок через самообслуживание</h3>
+      <dl class="rw-details">
+        <dt>Метрика результата</dt><dd id="rw-goal-metric">Доля завершённых самостоятельных типовых покупок среди всех завершённых типовых покупок.</dd>
+        <dt>Что нужно для расчёта</dt><dd id="rw-goal-data">Согласовать определение типовой покупки и связать заказы через менеджеров и самообслуживание. По Kaspersky пока доступен индекс самостоятельных заказов.</dd>
+      </dl>
+      <details class="rw-divider" id="rw-goal-settings">
+        <summary>Настроить цель и иерархию метрик</summary>
+        <form class="rw-form" id="rw-goal-form">
+          <label>Бизнес-цель<input name="goal" required maxlength="160"></label>
+          <label>Метрика результата<select name="metric" required></select></label>
+          <label class="rw-full-width">Что нужно для расчёта<textarea name="data" rows="2" maxlength="500"></textarea></label>
+          <fieldset class="rw-full-width"><legend>Ветки метрик</legend>
+            <div id="rw-goal-branches"></div>
+            <button type="button" class="rw-map-open" id="rw-add-goal-branch">Добавить ветку</button>
+          </fieldset>
+          <details class="rw-full-width"><summary>Выбрать метрики из справочника</summary><div class="rw-form" id="rw-goal-assignments"></div></details>
+          <button type="button" class="rw-map-open" data-open-tab="rw-settings-tab" data-focus-section="rw-metric-settings">К справочнику метрик</button>
+          <button type="submit" class="rw-map-open rw-primary">Сохранить настройки</button>
+          <p class="rw-muted rw-full-width" id="rw-goal-feedback" role="status"></p>
+        </form>
+      </details>
+    </section>
+    <section class="rw-card rw-references" id="rw-goal-tree" aria-labelledby="rw-funnel-metrics"></section>
+    <section class="rw-references" aria-labelledby="rw-goal-hypotheses">
+      <div class="rw-heading"><h3 id="rw-goal-hypotheses">Гипотезы и проверки</h3>
+        <button type="button" class="rw-map-open" id="rw-add-hypothesis">Добавить гипотезу</button>
+      </div>
+      <p class="rw-muted">Статус можно изменить прямо в карточке гипотезы.</p>
+      <details class="rw-card rw-references" id="rw-hypothesis-suggestions">
+        <summary>Предложить гипотезу по источнику</summary>
+        <form class="rw-form" id="rw-hypothesis-suggest">
+          <label>Тип источника<select name="kind"><option value="signal">Сигнал</option><option value="research">Исследование</option><option value="release">Анализ релиза</option><option value="control">Результат контроля</option></select></label>
+          <label>Основание<select name="source" required></select></label>
+          <button class="rw-map-open" type="submit">Предложить черновик</button>
+        </form>
+      </details>
+      <div class="rw-grid rw-references" id="rw-hypothesis-list"></div>
+      <section class="rw-card rw-references" id="rw-hypothesis-editor" hidden aria-labelledby="rw-hypothesis-editor-title">
+        <h3 id="rw-hypothesis-editor-title" tabindex="-1">Черновик гипотезы</h3>
+        <p class="rw-muted rw-spaced" id="rw-hypothesis-editor-hint" aria-live="polite"></p>
+        <form class="rw-form" id="rw-hypothesis-form">
+          <label class="rw-full-width">Гипотеза<textarea name="statement" rows="2" maxlength="500" required></textarea></label>
+          <label>Ветка цели<select name="branch" required></select></label>
+          <label>Метрика проверки<select name="metricId"></select></label>
+          <label class="rw-full-width">Как измеряем<input name="metric" maxlength="220"></label>
+          <label class="rw-full-width">Основание<textarea name="evidence" rows="2" maxlength="1200"></textarea></label>
+          <label>Сегмент<input name="segment" maxlength="200"></label>
+          <label>Период проверки<input name="period" maxlength="180"></label>
+          <label class="rw-full-width">План проверки<textarea name="plan" rows="2" maxlength="600" placeholder="Что делаем, с чем сравниваем и где берём данные"></textarea></label>
+          <label>Критерий успеха<input name="success" maxlength="350"></label>
+          <label>Критерий отказа<input name="failure" maxlength="350"></label>
+          <label class="rw-full-width">Защитные метрики и условия<input name="limits" maxlength="400"></label>
+          <div class="rw-shortcuts rw-full-width"><button type="submit" class="rw-map-open rw-primary">Сохранить</button>
+            <button type="button" class="rw-map-open" id="rw-close-hypothesis-editor">Отмена</button></div>
+        </form>
+      </section>
+      <section class="rw-card rw-references" id="rw-hypothesis-result-editor" hidden aria-labelledby="rw-hypothesis-result-title">
+        <h3 id="rw-hypothesis-result-title" tabindex="-1">Результат проверки</h3>
+        <p class="rw-muted rw-spaced" id="rw-hypothesis-result-criteria"></p>
+        <form class="rw-form" id="rw-hypothesis-result-form">
+          <label class="rw-full-width">Фактический результат и источник<textarea name="actual" rows="2" required maxlength="1200" placeholder="Значение метрики, период и ссылка или название отчёта"></textarea></label>
+          <label>Вывод<select name="outcome" required><option value="">Выберите вывод</option><option value="supported">Подтвердилась</option><option value="rejected">Не подтвердилась</option><option value="inconclusive">Данных недостаточно</option></select></label>
+          <label>Следующий шаг<input name="next" required maxlength="400" placeholder="Масштабировать, доработать, повторить или остановить"></label>
+          <div class="rw-shortcuts rw-full-width"><button type="submit" class="rw-map-open rw-primary">Закрыть гипотезу</button>
+            <button type="button" class="rw-map-open" id="rw-close-hypothesis-result">Отмена</button></div>
+        </form>
+      </section>
+      <dialog id="rw-hypothesis-delete" class="rw-dialog" aria-labelledby="rw-hypothesis-delete-title">
+        <form class="rw-dialog-form" id="rw-hypothesis-delete-form">
+          <h3 id="rw-hypothesis-delete-title">Удалить гипотезу?</h3>
+          <p id="rw-hypothesis-delete-name"></p>
+          <div class="rw-shortcuts"><button type="button" class="rw-map-open" data-close-dialog autofocus>Отмена</button>
+            <button type="submit" class="rw-map-open rw-primary">Удалить</button></div>
+        </form>
+      </dialog>
+      <p class="rw-muted rw-references" id="rw-hypothesis-feedback" role="status"></p>
+    </section>
+  </section>
+
+  <section class="rw-main" role="tabpanel" id="rw-followup-view" aria-labelledby="rw-followup-tab" hidden>
+    <div class="rw-heading"><div><h2>Задачи на контроле</h2><p class="rw-subtitle">Что проверим после выпуска исправлений</p></div></div>
+    <p id="rw-control-empty" class="rw-muted rw-spaced">В «Разборе» или «Анализе релиза» выберите исход с задачей и нажмите «Поставить на контроль».</p>
+    <div class="rw-control-table-wrap rw-references" id="rw-control-table-wrap" role="region" aria-label="Таблица задач на контроле" tabindex="0" hidden>
+      <table class="rw-release-table rw-control-table" aria-label="Задачи на контроле">
+        <thead><tr><th scope="col">Задача</th><th scope="col">Связано с</th><th scope="col" id="rw-control-status-label">Статус</th><th scope="col">Что проверить</th><th scope="col">Переход</th></tr></thead>
+        <tbody id="rw-control-queue"></tbody>
+      </table>
+    </div>
+    <p id="rw-control-feedback" class="rw-muted" role="status"></p>
+  </section>
+  <section class="rw-main" role="tabpanel" id="rw-data-view" aria-labelledby="rw-data-tab" hidden>
+    <div class="rw-heading"><div><h2>Источники данных</h2><p class="rw-subtitle">Состояние источников и история обновлений</p></div>
+      <button type="button" class="rw-map-open rw-primary" id="rw-refresh-all-sources">Обновить все источники</button>
+    </div>
+    <p class="rw-muted">Демо-режим. Обновление проверяет и повторно обрабатывает доступные снимки. Для нового исследования загрузите его снимок ниже.</p>
+    <div class="rw-control-table-wrap rw-references" role="region" aria-label="Состояние источников" tabindex="0">
+      <table class="rw-release-table rw-control-table" aria-label="Источники данных">
+        <thead><tr><th scope="col">Источник</th><th scope="col">Данные и назначение</th><th scope="col">Состояние</th><th scope="col">Последняя проверка</th><th scope="col">Действия</th></tr></thead>
+        <tbody id="rw-source-list"></tbody>
+      </table>
+    </div>
+    <p class="rw-muted rw-spaced" id="rw-source-sync-status" role="status"></p>
+    <details class="rw-card rw-references" id="rw-source-log">
+      <summary>Журнал обновлений</summary>
+      <p class="rw-muted rw-spaced" id="rw-source-log-empty">Здесь появятся результаты проверок и загрузок.</p>
+      <ul class="rw-list" id="rw-source-log-items"></ul>
+    </details>
+    <section class="rw-card rw-references" id="rw-research-history" aria-labelledby="rw-import-history-title">
+      <h3 id="rw-import-history-title">Исследования и история загрузок</h3>
+      <p class="rw-muted rw-spaced" id="rw-active-research"></p>
+      <details class="rw-divider" id="rw-research-upload">
+        <summary>Загрузить снимок исследований</summary>
+        <form id="rw-import" class="rw-form">
+          <label>Файл снимка JSON<input name="files" type="file" accept=".json,application/json" required></label>
+          <button type="submit" class="rw-map-open rw-primary">Загрузить материалы</button>
+          <output class="rw-result" id="rw-import-result" aria-live="polite" hidden></output>
+        </form>
+        <p class="rw-muted rw-spaced">Поддерживается JSON после обработки XLSX и ZIP. Загруженный файл, разметка и история хранятся в этом браузере. Подходящие материалы используются в анализе релизов и гипотезах.</p>
+      </details>
+      <div id="rw-import-history"></div>
+      <section id="rw-research-editor" class="rw-divider" hidden>
+        <div class="rw-heading"><h3 id="rw-research-editor-title" tabindex="-1"></h3>
+          <button type="button" class="rw-map-open" id="rw-research-editor-close">Закрыть разметку</button>
+        </div>
+        <label class="rw-form">Тема исследования <select id="rw-research-scope"></select></label>
+        <div id="rw-research-editor-content"></div>
+      </section>
+    </section>
+  </section>
+  <dialog id="rw-email-dialog" class="rw-dialog" aria-labelledby="rw-email-title">
+    <form id="rw-email-form" class="rw-dialog-form">
+      <div class="rw-heading"><h3 id="rw-email-title">Письмо менеджеру</h3><button class="rw-close" type="button" data-close-dialog aria-label="Закрыть письмо">×</button></div>
+      <label>Кому<input name="recipient" type="email" placeholder="manager@example.com" autocomplete="off" required></label>
+      <div class="rw-message">
+        <p class="rw-meta">Тема</p><b id="rw-email-subject"></b>
+        <div id="rw-email-body" class="rw-divider rw-mail-body"></div>
+        <button type="button" class="rw-message-link" id="rw-email-case-link" data-close-dialog data-open-tab="rw-card-tab" data-analysis="orders">Открыть разбор R-09</button>
+      </div>
+      <p class="rw-muted">Демонстрация доставки в макете. Письмо остаётся на экране.</p>
+      <div class="rw-shortcuts">
+        <button type="submit" class="rw-map-open rw-primary">Имитировать отправку</button>
+        <button type="button" class="rw-map-open" id="rw-email-export">Скачать письмо</button>
+        <button type="button" class="rw-map-open" data-close-dialog>Закрыть</button>
+      </div>
+      <p id="rw-email-feedback" role="status" hidden></p>
+    </form>
+  </dialog>
+  <dialog id="rw-jira-dialog" class="rw-dialog" aria-labelledby="rw-jira-title">
+    <form id="rw-jira-form" class="rw-dialog-form">
+      <div class="rw-heading"><h3 id="rw-jira-title">Черновик для Jira</h3><button class="rw-close" type="button" data-close-dialog aria-label="Закрыть черновик">×</button></div>
+      <div class="rw-message"><b id="rw-jira-task"></b><dl class="rw-details">
+        <dt>Связь</dt><dd id="rw-jira-link"></dd>
+        <dt>Что должно работать</dt><dd id="rw-jira-acceptance"></dd>
+        <dt>Тег</dt><dd>сгенерирована ИИ-помощником</dd>
+      </dl></div>
+      <p class="rw-muted">В макете подтверждение создаёт демонстрационную запись.</p>
+      <div class="rw-shortcuts">
+        <button type="submit" class="rw-map-open rw-primary">Подтвердить передачу в заглушку</button>
+        <button type="button" class="rw-map-open" id="rw-jira-export">Скачать JSON</button>
+        <button type="button" class="rw-map-open" data-close-dialog>Закрыть</button>
+      </div>
+      <p id="rw-jira-feedback" role="status" hidden></p>
+    </form>
+  </dialog>
 </div>
+
+
+
+<script src="/workspace.js" defer></script>
+
 </body>
 </html>
