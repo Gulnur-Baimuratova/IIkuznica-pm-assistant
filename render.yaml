@@ -1,3 +1,4 @@
+# Set the Ollama API key in the Render dashboard.
 services:
   - type: web
     name: iikuznica-pm-assistant
