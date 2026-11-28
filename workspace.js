@@ -844,12 +844,13 @@
     if (button.hasAttribute('data-task-jira')) {
       openJiraDraft(taskId, origin);
     } else {
-      if (!trackedTasks.has(taskId)) {
-        trackedTasks.set(taskId, {...origin, status: ''});
-        saveControlQueue();
+      if (trackedTasks.has(taskId)) {
+        openTab(root.querySelector('#rw-followup-tab'));
+        return;
       }
+      trackedTasks.set(taskId, {...origin, status: ''});
+      saveControlQueue();
       refreshTaskViews(taskId);
-      openTab(root.querySelector('#rw-followup-tab'));
     }
   });
   jiraForm.addEventListener('submit', event => {
@@ -1175,13 +1176,6 @@
       <h3>Следующее действие</h3>
       ${plan ? `<p><b>${plan.check}</b></p>`
         : '<p>Сверить показатель с исходными данными и подтвердить отклонение.</p>'}`;
-    if (key === 'orders') {
-      const liveAnalysis = document.createElement('a');
-      liveAnalysis.href = '/demo';
-      liveAnalysis.className = 'rw-map-open';
-      liveAnalysis.textContent = 'Запустить агентный разбор';
-      analysisAction.append(liveAnalysis);
-    }
     analysisAction.append(researchAppliedPanel(researchScope));
     analysisFollowup.hidden = !plan?.followup;
     analysisFollowup.querySelector('p').textContent = plan?.followup ?? '';
