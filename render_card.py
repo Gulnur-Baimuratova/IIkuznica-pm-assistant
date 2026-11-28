@@ -54,7 +54,7 @@ def read_metrica_demo(counter_id, goal_ids, start, end, token):
     return report
 
 
-def render(card):
+def render(card, *, model_label="Локальная модель"):
     signal = card["signal"]
     product = signal["product"]
     comparison = signal["comparison"]
@@ -173,7 +173,7 @@ def render(card):
             )
         sections.append(
             "<details open><summary>Проверки, выбранные моделью</summary>"
-            f"<p>Локальная модель {escape(review['model'])}</p><ol>{''.join(steps)}</ol>"
+            f"<p>{escape(model_label)} {escape(review['model'])}</p><ol>{''.join(steps)}</ol>"
             f"<p><strong>Рекомендация модели</strong> — {escape(review['recommended_action'])}</p>"
             f"<p class='muted'>Время агентного разбора {review['elapsed_seconds']:.2f} с.</p></details>"
         )
